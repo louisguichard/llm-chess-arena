@@ -159,7 +159,14 @@ document.addEventListener("DOMContentLoaded", () => {
         statusText.textContent = 'Error';
         providerCell.textContent = (result && result.provider) ? result.provider : '—';
         latencyCell.textContent = (result && typeof result.latency === 'number') ? `${result.latency.toFixed(1)} s` : '—';
-        errorCell.textContent = (result && result.message) ? String(result.message) : 'Unknown error';
+        const message = result?.message || result?.error || 'Unknown error';
+        if (message.includes('in_flight_budget_exhausted')) {
+          errorCell.textContent = '402 · Credits reserved by other requests. Retry after they finish.';
+        } else if (message.includes('Error code: 429')) {
+          errorCell.textContent = '429 · Rate limited. Try again later.';
+        } else {
+          errorCell.textContent = message;
+        }
       }
     } catch (e) {
       dot.classList.remove('pending');
@@ -169,21 +176,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  document.querySelectorAll('.test-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if (!hasAnyKey()) { updateGate(); return; }
-      const id = btn.dataset.modelId;
-      checkModelStatus(id);
-    });
-  });
-
-  if (testAllBtn) {
-    testAllBtn.addEventListener('click', async () => {
-      if (!hasAnyKey()) { updateGate(); return; }
-      const ids = Array.from(document.querySelectorAll('.test-btn')).map(b => b.dataset.modelId);
-      await Promise.all(ids.map(id => checkModelStatus(id)));
-    });
+  const testButtons = Array.from(document.querySelectorAll('.test-btn'));
+  async function runChecks(buttons) {
+    if (testAllBtn.disabled) return;
+    if (!hasAnyKey()) { updateGate(); return; }
+    const queue = buttons.slice();
+    let completed = 0;
+    const controls = [testAllBtn, ...testButtons];
+    controls.forEach(btn => { btn.disabled = true; });
+    async function worker() {
+      while (queue.length && hasAnyKey()) {
+        const btn = queue.shift();
+        await checkModelStatus(btn.dataset.modelId);
+        completed++;
+        if (buttons.length > 1) testAllBtn.textContent = `Testing ${completed}/${buttons.length}`;
+      }
+    }
+    try {
+      if (buttons.length > 1) testAllBtn.textContent = `Testing 0/${buttons.length}`;
+      await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
+    } finally {
+      testAllBtn.textContent = 'Test all';
+      controls.forEach(btn => { btn.disabled = false; });
+      updateGate();
+    }
   }
+
+  testButtons.forEach(btn => btn.addEventListener('click', () => runChecks([btn])));
+  testAllBtn.addEventListener('click', () => runChecks(testButtons));
 });
 </script>
 {% endblock %}

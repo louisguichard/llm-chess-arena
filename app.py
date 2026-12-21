@@ -37,6 +37,10 @@ def add_static_cache_headers(response):
     return response
 
 
+def is_active_model(model):
+    return not (has_model_tag(model, "Legacy") or has_model_tag(model, "Deactivated"))
+
+
 @app.route("/")
 @app.route("/battle")
 @app.route("/leaderboard")
@@ -47,9 +51,7 @@ def index():
     except Exception:
         pass
     models = read_models_from_file(MODELS_FILE)
-    visible_models = [
-        model for model in models if not has_model_tag(model, "Legacy")
-    ]
+    visible_models = [model for model in models if is_active_model(model)]
 
     # Prepare data for battle page
     llms = []
@@ -65,9 +67,7 @@ def index():
                 "provider": model_id.split("/")[0] or "Unknown",
                 "elo": ratings.get(model_id),
                 "tags": tags,
-                "deactivated": any(
-                    (t or "").lower() in ("deactivated", "expensive") for t in tags
-                ),
+                "deactivated": has_model_tag(model_data, "Expensive"),
                 "recommended": any(
                     (t or "").lower() == "recommended" for t in tags
                 ),
@@ -139,7 +139,7 @@ def index():
 
 @app.route("/status")
 def status():
-    models = read_models_from_file(MODELS_FILE)
+    models = [m for m in read_models_from_file(MODELS_FILE) if is_active_model(m)]
     return render_template("status.html", models=models)
 
 
@@ -151,6 +151,12 @@ def check_model():
 
     if not model_id:
         return jsonify({"error": "Model ID is required."}), 400
+
+    if not any(
+        m["id"] == model_id and is_active_model(m)
+        for m in read_models_from_file(MODELS_FILE)
+    ):
+        return jsonify({"status": "error", "message": "Model unavailable."}), 400
 
     try:
         client = LLMClient(
@@ -219,18 +225,14 @@ def start_game():
     if not white_model_data or not black_model_data:
         return jsonify({"error": "One or both selected models are invalid."}), 400
 
-    if has_model_tag(white_model_data, "Deactivated") or has_model_tag(
-        white_model_data, "Legacy"
-    ):
+    if not is_active_model(white_model_data):
         return jsonify(
             {
                 "error": f"{white_model_data.get('name', white_model_id)} is deactivated and cannot be used."
             }
         ), 400
 
-    if has_model_tag(black_model_data, "Deactivated") or has_model_tag(
-        black_model_data, "Legacy"
-    ):
+    if not is_active_model(black_model_data):
         return jsonify(
             {
                 "error": f"{black_model_data.get('name', black_model_id)} is deactivated and cannot be used."

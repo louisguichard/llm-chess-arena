@@ -108,6 +108,9 @@ class LLMClient:
             if self.model == "openai/gpt-5-high":  # high reasoning effort
                 model_to_call = "openai/gpt-5"
                 extra_body["reasoning"] = {"effort": "high"}
+            elif self.model == "google/gemini-3.1-flash-lite-preview":
+                # Keep one player ID for existing ratings and replays, use the stable API.
+                model_to_call = "google/gemini-3.1-flash-lite"
             else:
                 model_to_call = self.model
 
