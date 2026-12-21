@@ -114,6 +114,9 @@ class LLMClient:
             else:
                 model_to_call = self.model
 
+            if self.model in {"mistralai/mistral-5-nano", "mistralai/mistral-5-flash"}:
+                extra_body["reasoning"] = {"effort": "medium"}
+
             providers = self.get_openrouter_providers(model_to_call)
             if providers:
                 extra_body["provider"] = {"only": providers}
