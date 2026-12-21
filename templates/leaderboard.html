@@ -4,10 +4,10 @@
         <svg class="w-8 h-8 text-green-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Leaderboard</h1>
     </div>
-    <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-4">Models ranked by Elo. Expensive and deactivated models are hidden by default.</p>
+    <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-4">Models ranked by Elo. Legacy, expensive and deactivated models are hidden by default.</p>
 
     <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
-        {% for id, icon, label in [('filter-open-source', 'filter', 'Open-source only'), ('filter-include-inactive', 'list-plus', 'Include expensive & deactivated')] %}
+        {% for id, icon, label in [('filter-open-source', 'filter', 'Open-source only'), ('filter-include-inactive', 'list-plus', 'Include legacy, expensive & deactivated')] %}
         <button id="{{ id }}" type="button" aria-pressed="false" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs border border-green-300 text-green-700 dark:text-green-300 dark:border-green-800 aria-pressed:bg-green-700 aria-pressed:text-white dark:aria-pressed:text-white">
             <i data-lucide="{{ icon }}" class="w-3.5 h-3.5" aria-hidden="true"></i>
             <span>{{ label }}</span>
@@ -31,7 +31,7 @@
                 </thead>
                 <tbody>
                     {% for llm in leaderboard_data %}
-                        <tr class="border-b border-gray-200 dark:border-zinc-800 last:border-b-0 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors odd:bg-white even:bg-gray-50 dark:odd:bg-transparent dark:even:bg-zinc-800/30" {% if 'Expensive' in llm.tags or 'Deactivated' in llm.tags %}hidden{% endif %} data-name="{{ llm.name|lower }}" data-provider="{{ llm.provider|lower }}" data-tags="{{ llm.tags|join(' ')|lower }}">
+                        <tr class="border-b border-gray-200 dark:border-zinc-800 last:border-b-0 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors odd:bg-white even:bg-gray-50 dark:odd:bg-transparent dark:even:bg-zinc-800/30" {% if 'Legacy' in llm.tags or 'Expensive' in llm.tags or 'Deactivated' in llm.tags %}hidden{% endif %} data-name="{{ llm.name|lower }}" data-provider="{{ llm.provider|lower }}" data-tags="{{ llm.tags|join(' ')|lower }}">
                             <td class="px-3 py-3 text-center font-medium text-gray-500 dark:text-gray-400">{{ loop.index }}</td>
                             <td class="px-3 py-3 max-w-xs">
                                 <div class="flex items-center">
@@ -47,6 +47,7 @@
                                                     'Fast': 'Each move usually takes less than 20s.',
                                                     'Open-source': 'Model weights are publicly available.',
                                                     'Expensive': 'Each game usually costs more than €0.50.',
+                                                    'Legacy': 'Released before 2026.',
                                                     'Deactivated': 'This model is currently unavailable.'
                                                 } %}
                                                 <div class="flex flex-wrap gap-1">
@@ -106,7 +107,7 @@
                 </thead>
                 <tbody>
                     {% for llm in leaderboard_data %}
-                        <tr class="border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors odd:bg-white even:bg-gray-50 dark:odd:bg-transparent dark:even:bg-zinc-800/30" {% if 'Expensive' in llm.tags or 'Deactivated' in llm.tags %}hidden{% endif %} data-name="{{ llm.name|lower }}" data-provider="{{ llm.provider|lower }}" data-tags="{{ llm.tags|join(' ')|lower }}">
+                        <tr class="border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors odd:bg-white even:bg-gray-50 dark:odd:bg-transparent dark:even:bg-zinc-800/30" {% if 'Legacy' in llm.tags or 'Expensive' in llm.tags or 'Deactivated' in llm.tags %}hidden{% endif %} data-name="{{ llm.name|lower }}" data-provider="{{ llm.provider|lower }}" data-tags="{{ llm.tags|join(' ')|lower }}">
                             <td class="px-2 py-3 text-center font-medium text-gray-500 dark:text-gray-400 text-sm">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}</td>
                             <td class="px-3 py-3 mobile-toggle cursor-pointer">
                                 <div class="flex items-center min-w-0">
@@ -191,7 +192,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let rank = 0;
             body.querySelectorAll('tr[data-tags]').forEach(row => {
                 const tags = row.dataset.tags.split(' ');
-                const restricted = tags.includes('expensive') || tags.includes('deactivated');
+                const restricted = tags.includes('legacy') || tags.includes('expensive') || tags.includes('deactivated');
                 row.hidden = (restricted && !isPressed(includeInactive)) ||
                     (isPressed(openOnly) && !tags.includes('open-source'));
 

@@ -38,7 +38,11 @@ def add_static_cache_headers(response):
 
 
 def is_active_model(model):
-    return not (has_model_tag(model, "Legacy") or has_model_tag(model, "Deactivated"))
+    return not has_model_tag(model, "Deactivated")
+
+
+def is_listed_model(model):
+    return is_active_model(model) and not has_model_tag(model, "Legacy")
 
 
 @app.route("/")
@@ -51,7 +55,7 @@ def index():
     except Exception:
         pass
     models = read_models_from_file(MODELS_FILE)
-    visible_models = [model for model in models if is_active_model(model)]
+    visible_models = [model for model in models if is_listed_model(model)]
 
     # Prepare data for battle page
     llms = []
@@ -93,8 +97,6 @@ def index():
 
         # Find the display name and tags from the models list
         model_info = next((m for m in models if m["id"] == player_id), None)
-        if model_info and has_model_tag(model_info, "Legacy"):
-            continue
         display_name = (
             model_info["name"]
             if model_info and model_info["name"]
@@ -139,7 +141,7 @@ def index():
 
 @app.route("/status")
 def status():
-    models = [m for m in read_models_from_file(MODELS_FILE) if is_active_model(m)]
+    models = [m for m in read_models_from_file(MODELS_FILE) if is_listed_model(m)]
     return render_template("status.html", models=models)
 
 
