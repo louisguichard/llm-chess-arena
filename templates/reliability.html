@@ -1,0 +1,24 @@
+{% macro explanation(stats) -%}
+    This model failed to return a valid response in {{ stats.errors }} of its last {{ stats.games }} game{{ "s" if stats.games != 1 else "" }}.{% if stats.small %} Limited data (fewer than 10 games).{% endif %}
+{%- endmacro %}
+
+{% macro error_rate(stats) %}
+    {% if stats %}
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap font-mono
+            {% if stats.small %}text-gray-500 dark:text-gray-400
+            {% elif stats.warning %}text-red-700 dark:text-red-400
+            {% elif stats.rate >= 5 %}text-amber-700 dark:text-amber-400
+            {% else %}text-green-700 dark:text-green-400{% endif %}"
+            title="{{ explanation(stats) }}">
+            <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ "%g"|format(stats.rate) }}%
+        </span>
+    {% else %}<span title="No games recorded">—</span>{% endif %}
+{% endmacro %}
+
+{% macro warning(stats) %}
+    {% if stats and stats.warning %}
+        <span class="ml-1.5 text-base leading-none text-amber-600 dark:text-amber-400"
+              role="img" aria-label="High error rate. {{ explanation(stats) }}"
+              title="High error rate. {{ explanation(stats) }}">⚠&#xfe0e;</span>
+    {% endif %}
+{% endmacro %}

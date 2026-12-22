@@ -48,12 +48,14 @@ def write_json_to_gcs(blob_name, data):
         print(f"Error writing {blob_name} to GCS: {e}")
 
 
-def write_file_to_gcs(blob_name, data, content_type="text/plain"):
+def write_file_to_gcs(blob_name, data, content_type="text/plain", metadata=None):
     """Write a file to GCS."""
     bucket = get_gcs_bucket()
     if not bucket:
         return
     blob = bucket.blob(blob_name)
+    if metadata:
+        blob.metadata = metadata
     try:
         blob.upload_from_string(data, content_type=content_type)
         print(

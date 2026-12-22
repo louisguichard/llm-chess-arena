@@ -288,7 +288,12 @@ class ChessGame:
         self.game.accept(exporter)
         pgn_text = pgn_io.getvalue()
         write_file_to_gcs(
-            pgn_blob_name, pgn_text, content_type="application/x-chess-pgn"
+            pgn_blob_name, pgn_text, content_type="application/x-chess-pgn",
+            metadata={
+                key: self.game.headers[key]
+                for key in ("White", "Black", "Result", "Termination")
+                if key in self.game.headers
+            },
         )
 
         # Save JSON data

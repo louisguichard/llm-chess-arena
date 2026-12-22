@@ -1,4 +1,5 @@
 {% from 'logos.html' import render_logo %}
+{% from 'reliability.html' import error_rate %}
 <div class="w-fit max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center">
     <div class="flex items-center gap-3 mb-6 justify-center">
         <svg class="w-8 h-8 text-green-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
@@ -23,10 +24,11 @@
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">#</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-left font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Player</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">ELO</th>
-                        <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Games</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Rated games</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">W/D/L</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Time/Move</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Cost/50 moves</th>
+                        <th title="Technical failures in up to 50 recent games, including unrated games" class="whitespace-nowrap sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Error Rate</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,6 +91,7 @@
                             <td class="px-3 py-3 text-center font-mono text-gray-600 dark:text-gray-300">
                                 {% if llm.moves > 0 %}${{ "%.2f"|format(llm.avgCostPerMove * 50) }}{% else %}-{% endif %}
                             </td>
+                            <td class="px-3 py-3 text-center">{{ error_rate(llm.reliability) }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -145,7 +148,7 @@
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
                                     <div>
                                         <div class="font-mono text-sm font-medium text-gray-700 dark:text-gray-300">{{ llm.matchesPlayed }}</div>
-                                        <div class="text-gray-500 dark:text-gray-400">Games</div>
+                                        <div class="text-gray-500 dark:text-gray-400">Rated games</div>
                                     </div>
                                     <div>
                                         <div class="inline-flex items-center gap-1 whitespace-nowrap">
@@ -168,6 +171,13 @@
                                         <div class="font-mono text-sm font-medium text-gray-700 dark:text-gray-300">{% if llm.moves > 0 %}${{ "%.2f"|format(llm.avgCostPerMove * 50) }}{% else %}-{% endif %}</div>
                                         <div class="text-gray-500 dark:text-gray-400">Cost/50 moves</div>
                                     </div>
+                                    <div class="col-span-full flex items-center justify-center gap-2">
+                                        <span class="text-gray-500 dark:text-gray-400">Error Rate</span>
+                                        {{ error_rate(llm.reliability) }}
+                                        {% if llm.reliability %}
+                                            <span class="text-gray-500 dark:text-gray-400">({{ llm.reliability.errors }}/{{ llm.reliability.games }})</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -176,6 +186,9 @@
             </table>
         </div>
     </div>
+    <p class="mt-4 text-xs text-gray-500 dark:text-gray-400 text-center">
+        Error Rate shows how often a model caused a technical failure in its last 50 games, including unrated games. Gray indicates fewer than 10 games.
+    </p>
     <p class="mt-4 text-sm text-gray-500 dark:text-gray-400 text-center">
         <strong>Note:</strong> These ratings are specific to this leaderboard and are not comparable to FIDE, Lichess, or Chess.com ratings. They only indicate relative performance between models here.
     </p>

@@ -13,6 +13,7 @@ import uuid
 import chess
 from src.utils import has_model_tag, read_models_from_file
 from src.ratings import RatingsTable
+from src.reliability import error_rates
 from src.match import ChessGame
 from src.gcp import read_json_from_gcs
 from src.client import LLMClient
@@ -57,16 +58,18 @@ def index():
     models = read_models_from_file(MODELS_FILE)
     visible_models = [model for model in models if is_listed_model(model)]
 
+    reliability = error_rates()
+
     # Prepare data for battle page
     llms = []
     for model_data in visible_models:
         model_id = model_data["id"]
         display_name = model_data["name"] or model_id.split("/")[-1]
         tags = model_data.get("tags", [])
-        stats = ratings.get_stats(model_id)
         llms.append(
             {
                 "id": model_id,
+                "reliability": reliability.get(model_id),
                 "name": display_name,
                 "provider": model_id.split("/")[0] or "Unknown",
                 "elo": ratings.get(model_id),
@@ -107,6 +110,7 @@ def index():
         leaderboard_data.append(
             {
                 "id": player_id,
+                "reliability": reliability.get(player_id),
                 "name": display_name,
                 "provider": player_id.split("/")[0] or "Unknown",
                 "elo": data["rating"],
