@@ -228,8 +228,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			const blackCostEl = document.getElementById('black-cost');
 			if (whiteTimeEl) whiteTimeEl.textContent = '0.00s';
 			if (blackTimeEl) blackTimeEl.textContent = '0.00s';
-			if (whiteCostEl) whiteCostEl.textContent = '€0.0000';
-			if (blackCostEl) blackCostEl.textContent = '€0.0000';
+			if (whiteCostEl) whiteCostEl.textContent = '$0.0000';
+			if (blackCostEl) blackCostEl.textContent = '$0.0000';
 
 			const whitePanel = document.getElementById('white-panel');
 			const blackPanel = document.getElementById('black-panel');
@@ -364,8 +364,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const bc = document.getElementById('black-cost');
         if (wt) wt.textContent = `${whiteTime.toFixed(2)}s`;
         if (bt) bt.textContent = `${blackTime.toFixed(2)}s`;
-        if (wc) wc.textContent = `€${whiteCost.toFixed(4)}`;
-        if (bc) bc.textContent = `€${blackCost.toFixed(4)}`;
+        if (wc) wc.textContent = `$${whiteCost.toFixed(4)}`;
+        if (bc) bc.textContent = `$${blackCost.toFixed(4)}`;
 
         rebuildMoveHistory(Array.isArray(state.moves) ? state.moves : []);
 
@@ -858,12 +858,12 @@ document.addEventListener('DOMContentLoaded', () => {
             whiteTime += gameData.latency;
             whiteCost += gameData.cost;
             document.getElementById('white-time').textContent = `${whiteTime.toFixed(2)}s`;
-            document.getElementById('white-cost').textContent = `€${whiteCost.toFixed(4)}`;
+            document.getElementById('white-cost').textContent = `$${whiteCost.toFixed(4)}`;
         } else {
             blackTime += gameData.latency;
             blackCost += gameData.cost;
             document.getElementById('black-time').textContent = `${blackTime.toFixed(2)}s`;
-            document.getElementById('black-cost').textContent = `€${blackCost.toFixed(4)}`;
+            document.getElementById('black-cost').textContent = `$${blackCost.toFixed(4)}`;
         }
     }
 

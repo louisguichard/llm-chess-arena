@@ -19,9 +19,9 @@
         </button>
         <ul class="player-selector-list hidden absolute z-10 mt-2 w-full bg-white dark:bg-zinc-800 shadow-lg max-h-72 rounded-xl py-1 text-base ring-1 ring-black/10 dark:ring-white/10 overflow-auto focus:outline-none sm:text-sm">
             {% set tag_explanations = {
-                'Fast': 'Each move usually takes less than 20s.',
+                'Fast': 'Moves take less than 30 seconds on average.',
                 'Open-source': 'Model weights are publicly available.',
-                'Expensive': 'Each game usually costs more than €0.50.',
+                'Expensive': 'Games may exceed $0.50. Requires your own OpenRouter key.',
                 'Deactivated': 'This model is currently unavailable.',
                 'Recommended': 'Fast, affordable and performant.'
             } %}
@@ -95,7 +95,7 @@
             </div>
             <div class="bg-gray-100 dark:bg-zinc-800 p-1.5 md:p-2 rounded-lg">
                 <div class="flex items-center justify-center text-gray-500 dark:text-gray-400 text-xs sm:text-sm"><svg class="w-4 h-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Cost</div>
-                <div id="{{ color }}-cost" class="font-mono text-base md:text-lg text-gray-900 dark:text-gray-100">€0.0000</div>
+                <div id="{{ color }}-cost" class="font-mono text-base md:text-lg text-gray-900 dark:text-gray-100">$0.0000</div>
             </div>
         </div>
         <div class="flex-grow min-h-0 flex flex-col">

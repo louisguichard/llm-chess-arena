@@ -100,8 +100,44 @@ class LLMClient:
             )
             return None
 
+    def _generation_cost(self, usage, generation_id):
+        """Return USD charged by OpenRouter plus any separately billed BYOK usage."""
+        cost = getattr(usage, "cost", None)
+        byok = getattr(usage, "is_byok", None)
+        details = getattr(usage, "cost_details", None) or {}
+        upstream = details.get("upstream_inference_cost")
+
+        incomplete = cost is None or byok is None or (byok and upstream is None)
+        # Only look up incomplete streams. On the generation endpoint the
+        # upstream charge is populated exclusively for BYOK requests.
+        if incomplete and generation_id:
+            try:
+                response = requests.get(
+                    "https://openrouter.ai/api/v1/generation",
+                    params={"id": generation_id},
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    timeout=5,
+                )
+                response.raise_for_status()
+                data = response.json()["data"] or {}
+                if data.get("total_cost") is not None:
+                    cost = data["total_cost"]
+                if data.get("is_byok") is not None:
+                    byok = data["is_byok"]
+                if data.get("upstream_inference_cost") is not None:
+                    upstream = data["upstream_inference_cost"]
+            except (requests.RequestException, ValueError, KeyError, TypeError):
+                log.warning(f"Could not retrieve billing for {generation_id}")
+
+        if cost is None or byok is None or (byok and upstream is None):
+            log.warning(f"Incomplete billing for {self.model} ({generation_id})")
+        if cost is None:
+            return upstream or 0.0
+        return cost + (upstream or 0.0) if byok else cost
+
     def chat(self, messages):
         provider_label = "OpenRouter"
+        usage = generation_id = finish_reason = None
         start = time.time()
         try:
             extra_body = {"usage": {"include": True}}
@@ -141,6 +177,8 @@ class LLMClient:
                 last_chunk = None
                 for i, chunk in enumerate(stream):
                     last_chunk = chunk
+                    generation_id = getattr(chunk, "id", None) or generation_id
+                    usage = getattr(chunk, "usage", None) or usage
                     try:
                         if getattr(chunk, "provider", None):
                             provider_label = chunk.provider
@@ -149,23 +187,16 @@ class LLMClient:
                     if i < 3 or i % 1000 == 0:
                         log.debug(f"Chunk {i}: {chunk}")
                     if chunk.choices:
-                        contents.append(chunk.choices[0].delta.content or "")
+                        choice = chunk.choices[0]
+                        finish_reason = getattr(choice, "finish_reason", None) or finish_reason
+                        contents.append(choice.delta.content or "")
                 if last_chunk is not None:
                     log.debug(f"Chunk {i} (last one): {last_chunk}")
             content = "".join(contents)
             log.debug(f"Final content: {content}")
             latency = time.time() - start
+            total_cost = self._generation_cost(usage, generation_id)
             if content:
-                try:
-                    cost = last_chunk.usage.cost
-                    upstream_cost = (
-                        last_chunk.usage.cost_details.get("upstream_inference_cost")
-                        or 0
-                    )
-                    total_cost = cost + upstream_cost
-                except Exception as e:
-                    log.warning(f"💰 Error getting cost from {self.model}: {e}")
-                    total_cost, upstream_cost = 0, 0
                 # Avoid hard failure if content isn't JSON
                 move = None
                 try:
@@ -173,7 +204,7 @@ class LLMClient:
                 except Exception:
                     pass
                 log.info(
-                    f"Received response from {self.model} via {provider_label} - Cost: {total_cost:.3f}€ (including {upstream_cost:.3f}€ upstream) - Latency: {latency:.1f}s - Move: {move}"
+                    f"Received response from {self.model} via {provider_label} - Cost: ${total_cost:.6f} - Latency: {latency:.1f}s - Move: {move}"
                 )
                 log.debug(f"Detailed response from {self.model}: {content}")
                 return {
@@ -184,20 +215,23 @@ class LLMClient:
                 }
             else:
                 log.warning(
-                    f"No content received from {self.model} via {provider_label} - Latency: {latency:.1f}s"
+                    f"No content received from {self.model} via {provider_label} - "
+                    f"Finish: {finish_reason} - Cost: ${total_cost:.6f} - Latency: {latency:.1f}s"
                 )
                 return {
                     "error": "Empty response from model.",
+                    "cost": total_cost,
                     "latency": latency,
                     "provider": provider_label,
                 }
         except Exception as e:
-            if "401" in str(e):
+            if "401" in str(e) and not generation_id:
                 raise RuntimeError(f"Authentication failed for {self.model}: {str(e)}")
             log.error(f"Error getting response from {self.model}: {e}")
             latency = time.time() - start
             return {
                 "error": str(e),
+                "cost": self._generation_cost(usage, generation_id),
                 "latency": latency,
                 "provider": provider_label,
             }

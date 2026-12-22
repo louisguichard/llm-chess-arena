@@ -26,7 +26,7 @@
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Games</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">W/D/L</th>
                         <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Time/Move</th>
-                        <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Cost/Game</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-center font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800/50">Cost/50 moves</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,9 +44,9 @@
                                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ llm.provider }}</p>
                                             {% if llm.tags %}
                                                 {% set tag_explanations = {
-                                                    'Fast': 'Each move usually takes less than 20s.',
+                                                    'Fast': 'Moves take less than 30 seconds on average.',
                                                     'Open-source': 'Model weights are publicly available.',
-                                                    'Expensive': 'Each game usually costs more than €0.50.',
+                                                    'Expensive': 'Games may exceed $0.50. Requires your own OpenRouter key.',
                                                     'Legacy': 'Released before 2026.',
                                                     'Deactivated': 'This model is currently unavailable.'
                                                 } %}
@@ -87,7 +87,7 @@
                                 {% if llm.moves > 0 %}{{ (llm.avgTimePerMove) | round | int }}s{% else %}-{% endif %}
                             </td>
                             <td class="px-3 py-3 text-center font-mono text-gray-600 dark:text-gray-300">
-                                {% if llm.moves > 0 %}€{{ "%.1f"|format((llm.avgCostPerMove * 50) | round(1)) }}{% else %}-{% endif %}
+                                {% if llm.moves > 0 %}${{ "%.2f"|format(llm.avgCostPerMove * 50) }}{% else %}-{% endif %}
                             </td>
                         </tr>
                     {% endfor %}
@@ -165,8 +165,8 @@
                                         <div class="text-gray-500 dark:text-gray-400">Time/Move</div>
                                     </div>
                                     <div>
-                                        <div class="font-mono text-sm font-medium text-gray-700 dark:text-gray-300">{% if llm.moves > 0 %}€{{ "%.1f"|format((llm.avgCostPerMove * 50) | round(1)) }}{% else %}-{% endif %}</div>
-                                        <div class="text-gray-500 dark:text-gray-400">Cost/Game</div>
+                                        <div class="font-mono text-sm font-medium text-gray-700 dark:text-gray-300">{% if llm.moves > 0 %}${{ "%.2f"|format(llm.avgCostPerMove * 50) }}{% else %}-{% endif %}</div>
+                                        <div class="text-gray-500 dark:text-gray-400">Cost/50 moves</div>
                                     </div>
                                 </div>
                             </td>
