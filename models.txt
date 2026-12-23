@@ -16,7 +16,7 @@ openai/gpt-5-mini, GPT-5 Mini, [Legacy]
 openai/gpt-5-nano, GPT-5 Nano, [Legacy]
 openai/o3, o3, [Expensive, Deactivated, Legacy]
 openai/gpt-4o, GPT-4o, [Fast, Legacy]
-openai/gpt-oss-120b, GPT-OSS 120B, [Open-source]
+openai/gpt-oss-120b, GPT-OSS 120B, [Open-source, Recommended]
 openai/gpt-oss-20b, GPT-OSS 20B, [Open-source]
 
 # Google
@@ -55,7 +55,7 @@ meta/muse-ember-1.1, Muse Ember 1.1, [Expensive]
 meta-llama/llama-4-maverick, Llama 4 Maverick, [Open-source, Fast, Legacy]
 
 # Mistral AI
-mistralai/mistral-5-flash, Mistral 5 Flash, [Open-source]
+mistralai/mistral-5-flash, Mistral 5 Flash, [Open-source, Recommended]
 mistralai/mistral-5-nano, Mistral 5 Nano, [Open-source]
 mistralai/mistral-medium-3-5, Mistral Medium 3.5, [Open-source, Expensive, Legacy]
 mistralai/mistral-large-2512, Mistral Large 3, [Open-source, Legacy]
