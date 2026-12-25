@@ -1,5 +1,8 @@
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
+
+from jinja2 import Template
 
 from src.prompts import RetryReason
 from src.reliability import record, summarize, update
@@ -35,9 +38,10 @@ class ModelReliabilityTests(unittest.TestCase):
     def test_sample_and_warning_thresholds(self):
         self.assertIsNone(summarize(""))
         self.assertTrue(summarize("1" * 9)["small"])
-        self.assertFalse(summarize("1" * 9)["warning"])
-        self.assertFalse(summarize("111" + "0" * 17)["warning"])  # 15%
-        self.assertTrue(summarize("11" + "0" * 8)["warning"])
+        self.assertTrue(summarize("1" * 9)["warning"])
+        self.assertFalse(summarize("1" + "0" * 19)["warning"])  # 5%
+        self.assertFalse(summarize("11" + "0" * 8)["warning"])  # 20%
+        self.assertTrue(summarize("11" + "0" * 7)["warning"])
 
     def test_incremental_refresh_and_old_pgn_fallback(self):
         bucket, first, second = Mock(), Mock(), Mock()
@@ -51,3 +55,15 @@ class ModelReliabilityTests(unittest.TestCase):
         self.assertEqual(snapshot["history"], {"a": "00", "b": "10"})
         self.assertEqual(update(snapshot, bucket), snapshot)
         second.download_as_bytes.assert_not_called()
+
+    def test_display_thresholds_match_selector_warnings(self):
+        template = Path(__file__).parents[1] / "templates" / "reliability.html"
+        macros = Template(template.read_text()).module
+        for flags, color in [
+            ("0", "green"), ("1" + "0" * 20, "green"), ("1" + "0" * 19, "orange"),
+            ("10000", "orange"), ("1000", "red"),
+        ]:
+            with self.subTest(flags=flags):
+                stats = summarize(flags)
+                self.assertIn(f"text-{color}-", macros.error_rate(stats))
+                self.assertEqual("⚠" in macros.warning(stats), color == "red")

@@ -76,8 +76,9 @@
 
         document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
             link.addEventListener('click', (e) => {
-                e.preventDefault();
                 const page = e.currentTarget.dataset.page;
+                if (page === 'games' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
                 if (page) navigateTo(page, false);
             });
         });
@@ -95,7 +96,7 @@
         // Mobile leaderboard toggle: tap on model cell to show/hide details row
         document.addEventListener('click', (e) => {
             const toggleCell = e.target.closest('td.mobile-toggle');
-            if (!toggleCell) return;
+            if (!toggleCell || e.target.closest('a')) return;
             const row = toggleCell.parentElement;
             const detailsRow = row.nextElementSibling;
             if (!detailsRow || !detailsRow.classList.contains('mobile-details')) return;

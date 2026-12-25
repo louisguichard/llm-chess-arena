@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "logos.html" import render_logo %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="flex items-center justify-center gap-3 mb-6 text-3xl font-bold text-gray-900 dark:text-white">
+        <i data-lucide="tv" class="w-8 h-8 text-green-600" aria-hidden="true"></i>Games
+    </h1>
+    {% if page is none %}
+        <p class="text-center text-gray-500 dark:text-gray-400">Games are temporarily unavailable. <a class="underline" href="">Try again</a></p>
+    {% else %}
+    <div class="flex items-center justify-between gap-3 mb-4">
+        <span class="text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">{{ "{:,}".format(page.count) }} {{ 'game' if page.count == 1 else 'games' }}</span>
+        <form class="min-w-0" action="{{ url_for('game_history') }}" method="get">
+            <label for="model" class="sr-only">Filter by model</label>
+            <select id="model" name="model" autocomplete="off" onchange="this.form.submit()" class="w-full max-w-64 px-3 py-2 text-sm font-medium border border-gray-200 dark:border-zinc-700 rounded-lg shadow-sm bg-white dark:bg-zinc-900 focus:ring-green-600 focus:border-green-600">
+                <option value="">All models</option>
+                {% for id, name in names|dictsort(by='value') if id in page.players or id == model %}
+                    <option value="{{ id }}" {% if id == model %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-700 shadow-sm overflow-hidden divide-y divide-gray-200 dark:divide-zinc-800">
+        {% set columns = 'md:grid-cols-[8rem_1fr_1fr_8rem_5rem] md:gap-3 px-4 py-3 items-center' %}
+        <div class="hidden md:grid {{ columns }} bg-gray-50 dark:bg-zinc-800/50 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+            <span>Date</span><span>White</span><span>Black</span><span class="text-center">Result</span>
+        </div>
+        {% for game in page.games %}
+        <a href="/battle?game={{ game.id|urlencode }}" class="group grid grid-cols-[1fr_6rem] gap-y-1.5 gap-x-2 {{ columns }} text-sm hover:bg-gray-50 dark:hover:bg-zinc-800/50">
+            <time class="text-xs text-gray-500 dark:text-gray-400" datetime="{{ game.date.isoformat() }}">{{ game.date.strftime('%d %b %Y %H:%M UTC') }}</time>
+            {% for side in ['white', 'black'] %}
+                {% set player = game[side] %}
+                <span class="col-start-1 md:col-auto flex items-center gap-2 min-w-0 font-medium">
+                    <span class="md:hidden shrink-0 w-3 h-3 rounded-sm border border-gray-400 {{ 'bg-white' if side == 'white' else 'bg-black' }}" aria-hidden="true"></span>
+                    <span class="sr-only">{{ side|capitalize }}</span>
+                    <span class="hidden md:block shrink-0">{{ render_logo(player.split('/')[0], 'h-5 w-5', 'text-xs') }}</span>
+                    <span class="break-words min-w-0">{{ names[player] }}</span>
+                </span>
+            {% endfor %}
+            <span class="col-start-2 row-start-1 row-span-2 md:col-auto md:row-auto text-center" title="{{ game.reason }}">
+                <span class="block font-semibold tabular-nums">{{ '½–½' if game.result == '1/2-1/2' else game.result|replace('-', '–') or '—' }}</span>
+                <span class="block text-xs text-gray-500 dark:text-gray-400">{{ game.reason }}</span>
+            </span>
+            <span class="flex justify-center items-center gap-1 text-xs md:text-sm font-medium text-green-700 dark:text-green-400 group-hover:underline">
+                <i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i>Replay
+            </span>
+        </a>
+        {% else %}
+        <p class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">No games found.</p>
+        {% endfor %}
+    </div>
+    {% if page.pages > 1 %}
+    <nav aria-label="Game pages" class="grid grid-cols-3 items-center mt-4 text-sm">
+        {% if page.number > 1 %}
+            <a class="justify-self-start py-2 text-green-700 dark:text-green-400 hover:underline" href="{{ url_for('game_history', model=model or none, page=page.number-1) }}">← Newer</a>
+        {% endif %}
+        <span class="col-start-2 text-center text-gray-500 dark:text-gray-400">{{ page.number }} / {{ page.pages }}</span>
+        {% if page.number < page.pages %}
+            <a class="justify-self-end py-2 text-green-700 dark:text-green-400 hover:underline" href="{{ url_for('game_history', model=model or none, page=page.number+1) }}">Older →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+</div>
+<script>
+    const formatDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    document.querySelectorAll('time[datetime]').forEach(time => {
+        time.textContent = formatDate.format(new Date(time.dateTime));
+    });
+</script>
+{% endblock %}

@@ -49,8 +49,17 @@ def summarize(flags):
         "games": games,
         "rate": round(rate, 1),
         "small": games < MIN_GAMES,
-        "warning": games >= MIN_GAMES and rate > 15,
+        "warning": rate > 20,
     }
+
+
+def read_pgn_headers(blob):
+    headers = blob.metadata or {}
+    if "Termination" in headers:
+        return headers
+    # Archives written before metadata was added.
+    text = blob.download_as_bytes(end=1023).decode("utf-8", errors="replace")
+    return chess.pgn.read_headers(io.StringIO(text))
 
 
 def update(snapshot, bucket):
@@ -64,11 +73,7 @@ def update(snapshot, bucket):
     ):
         if blob.name <= through:
             continue
-        headers = blob.metadata or {}
-        if "Termination" not in headers:
-            # Archives written before metadata was added.
-            text = blob.download_as_bytes(end=1023).decode("utf-8", errors="replace")
-            headers = chess.pgn.read_headers(io.StringIO(text))
+        headers = read_pgn_headers(blob)
         if headers:
             record(history, headers)
         through = blob.name

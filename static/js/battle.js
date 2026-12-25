@@ -362,10 +362,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const bt = document.getElementById('black-time');
         const wc = document.getElementById('white-cost');
         const bc = document.getElementById('black-cost');
-        if (wt) wt.textContent = `${whiteTime.toFixed(2)}s`;
-        if (bt) bt.textContent = `${blackTime.toFixed(2)}s`;
-        if (wc) wc.textContent = `$${whiteCost.toFixed(4)}`;
-        if (bc) bc.textContent = `$${blackCost.toFixed(4)}`;
+        if (wt) wt.textContent = state.white_time == null ? '—' : `${whiteTime.toFixed(2)}s`;
+        if (bt) bt.textContent = state.black_time == null ? '—' : `${blackTime.toFixed(2)}s`;
+        if (wc) wc.textContent = state.white_cost == null ? '—' : `$${whiteCost.toFixed(4)}`;
+        if (bc) bc.textContent = state.black_cost == null ? '—' : `$${blackCost.toFixed(4)}`;
 
         rebuildMoveHistory(Array.isArray(state.moves) ? state.moves : []);
 
@@ -376,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const whiteName = whiteDisplayName || "White";
             const blackName = blackDisplayName || "Black";
 
-            if (termination === 'No response from the model.' || /Authentication failed/i.test(termination)) {
+            if (termination === 'No response from the model.' || termination === 'empty response' || /Authentication failed/i.test(termination)) {
                 winnerText.innerHTML = `<strong class="text-black dark:text-gray-100">Game canceled.</strong> Match canceled due to no response.`;
                 if (winnerReason) winnerReason.textContent = termination;
                 winnerContainer.style.display = 'block';
@@ -1017,7 +1017,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const shareUrl = updateUrlWithGame(gameId);
         // Use the same Share button and toast styles as original page
         setButtonToShareMode(shareUrl);
-        resyncState();
-        openEventStream();
+        // A replay needs only the initial state. Subscribe only for live games.
+        resyncState().then(() => {
+            if (!isGameFinished) openEventStream();
+        });
     })();
 });

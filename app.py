@@ -12,10 +12,10 @@ import json
 import uuid
 import chess
 from src.utils import has_model_tag, read_models_from_file
+from src.archive import GameArchive, load_replay
 from src.ratings import RatingsTable
 from src.reliability import error_rates
 from src.match import ChessGame
-from src.gcp import read_json_from_gcs
 from src.client import LLMClient
 from src.logger import log
 from src.prompts import SYSTEM_PROMPT, build_user_prompt
@@ -24,6 +24,7 @@ app = Flask(__name__)
 
 MODELS_FILE = "models.txt"
 games = {}
+archive = GameArchive()
 ratings = RatingsTable()
 
 
@@ -141,6 +142,19 @@ def index():
             ["R", "N", "B", "Q", "K", "B", "N", "R"],
         ],
     )
+
+
+@app.route("/games")
+def game_history():
+    models = read_models_from_file(MODELS_FILE)
+    names = {m["id"]: m["name"] or m["id"].split("/")[-1] for m in models}
+    model = request.args.get("model", "")
+    page = archive.page(models, model, request.args.get("page", 1, type=int))
+    if page is None:
+        return render_template("games.html", page=None), 503
+    for player in page["players"]:
+        names.setdefault(player, player.split("/")[-1])
+    return render_template("games.html", page=page, names=names, model=model)
 
 
 @app.route("/status")
@@ -383,7 +397,7 @@ def get_game_state(game_id):
     entry = games.get(game_id)
     if not entry:
         # Try loading finished game from storage
-        data = read_json_from_gcs(f"games/{game_id}.json")
+        data = load_replay(game_id)
         if data:
             state = {
                 "game_id": game_id,
@@ -391,10 +405,10 @@ def get_game_state(game_id):
                 "fen": data.get("fen"),
                 "result": data.get("result"),
                 "termination": data.get("termination"),
-                "white_time": (data.get("stats") or {}).get("white_time", 0),
-                "black_time": (data.get("stats") or {}).get("black_time", 0),
-                "white_cost": (data.get("stats") or {}).get("white_cost", 0),
-                "black_cost": (data.get("stats") or {}).get("black_cost", 0),
+                "white_time": (data.get("stats") or {}).get("white_time"),
+                "black_time": (data.get("stats") or {}).get("black_time"),
+                "white_cost": (data.get("stats") or {}).get("white_cost"),
+                "black_cost": (data.get("stats") or {}).get("black_cost"),
                 "moves": data.get("moves") or [],
                 "white_model_id": data.get("white_player"),
                 "black_model_id": data.get("black_player"),
@@ -434,7 +448,7 @@ def stream_game_state(game_id):
     entry = games.get(game_id)
     if not entry:
         # If finished game exists in storage, stream a single state then keepalive pings
-        data = read_json_from_gcs(f"games/{game_id}.json")
+        data = load_replay(game_id)
         if data:
 
             def sse(event, data):
@@ -448,10 +462,10 @@ def stream_game_state(game_id):
                     "fen": data.get("fen"),
                     "result": data.get("result"),
                     "termination": data.get("termination"),
-                    "white_time": (data.get("stats") or {}).get("white_time", 0),
-                    "black_time": (data.get("stats") or {}).get("black_time", 0),
-                    "white_cost": (data.get("stats") or {}).get("white_cost", 0),
-                    "black_cost": (data.get("stats") or {}).get("black_cost", 0),
+                    "white_time": (data.get("stats") or {}).get("white_time"),
+                    "black_time": (data.get("stats") or {}).get("black_time"),
+                    "white_cost": (data.get("stats") or {}).get("white_cost"),
+                    "black_cost": (data.get("stats") or {}).get("black_cost"),
                     "moves": data.get("moves") or [],
                     "white_model_id": data.get("white_player"),
                     "black_model_id": data.get("black_player"),

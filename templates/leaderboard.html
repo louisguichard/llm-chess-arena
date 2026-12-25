@@ -1,5 +1,11 @@
 {% from 'logos.html' import render_logo %}
 {% from 'reliability.html' import error_rate %}
+{% macro games_link(llm) %}
+    <a href="{{ url_for('game_history', model=llm.id) }}" title="View games for {{ llm.name }}" aria-label="View games for {{ llm.name }}"
+       class="inline-flex shrink-0 items-center justify-center w-8 h-8 -my-1 rounded-full text-gray-500 dark:text-gray-400 hover:text-green-700 hover:bg-green-50 dark:hover:text-green-400 dark:hover:bg-green-900/30">
+        <i data-lucide="tv" class="w-4 h-4" aria-hidden="true"></i>
+    </a>
+{% endmacro %}
 <div class="w-fit max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center">
     <div class="flex items-center gap-3 mb-6 justify-center">
         <svg class="w-8 h-8 text-green-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
@@ -15,9 +21,9 @@
         </button>
         {% endfor %}
     </div>
-    <div class="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-700 shadow-sm overflow-hidden w-full md:w-auto">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-700 shadow-sm overflow-hidden w-full max-w-full lg:w-auto">
         <!-- Desktop Table -->
-        <div class="hidden md:block overflow-x-auto">
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-auto text-sm mx-auto">
                 <thead>
                     <tr class="border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800/50">
@@ -41,11 +47,15 @@
                                         {{ render_logo(llm.provider, 'h-10 w-10', 'text-lg') }}
                                     </div>
                                     <div class="flex-grow min-w-0">
-                                        <p class="font-semibold text-black dark:text-gray-100 truncate">{{ llm.name }}</p>
+                                        <div class="flex items-center">
+                                            <p class="font-semibold text-black dark:text-gray-100 truncate">{{ llm.name }}</p>
+                                            {{ games_link(llm) }}
+                                        </div>
                                         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ llm.provider }}</p>
                                             {% if llm.tags %}
                                                 {% set tag_explanations = {
+                                                    'Recommended': 'Fast, affordable and performant.',
                                                     'Fast': 'Moves take less than 30 seconds on average.',
                                                     'Open-source': 'Model weights are publicly available.',
                                                     'Expensive': 'Games may exceed $0.50. Requires your own OpenRouter key.',
@@ -56,6 +66,7 @@
                                                     {% for tag in llm.tags %}
                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap 
                                                             {% if tag == 'Open-source' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300
+                                                            {% elif tag == 'Recommended' %}bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300
                                                             {% elif tag == 'Expensive' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300
                                                             {% elif tag == 'Fast' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300
                                                             {% else %}bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300
@@ -99,7 +110,7 @@
         </div>
 
         <!-- Mobile Table -->
-        <div class="md:hidden">
+        <div class="lg:hidden">
             <table class="w-full table-fixed">
                 <thead>
                     <tr class="border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800/50">
@@ -118,7 +129,10 @@
                                         {{ render_logo(llm.provider, 'h-6 w-6', 'text-xs') }}
                                     </div>
                                     <div class="flex-grow min-w-0">
-                                        <p class="font-semibold text-black dark:text-gray-100 text-sm break-words">{{ llm.name }}</p>
+                                        <div class="flex items-center">
+                                            <p class="font-semibold text-black dark:text-gray-100 text-sm break-words">{{ llm.name }}</p>
+                                            {{ games_link(llm) }}
+                                        </div>
                                         <div class="flex flex-wrap items-center gap-1">
                                             <p class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ llm.provider }}</p>
                                             {% if llm.tags %}
@@ -126,6 +140,7 @@
                                                     {% for tag in llm.tags %}
                                                         <span class="inline-flex items-center px-1 py-0.5 rounded text-xs font-medium whitespace-nowrap 
                                                             {% if tag == 'Open-source' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300
+                                                            {% elif tag == 'Recommended' %}bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300
                                                             {% elif tag == 'Expensive' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300
                                                             {% elif tag == 'Fast' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300
                                                             {% else %}bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300
@@ -186,9 +201,6 @@
             </table>
         </div>
     </div>
-    <p class="mt-4 text-xs text-gray-500 dark:text-gray-400 text-center">
-        Error Rate shows how often a model caused a technical failure in its last 50 games, including unrated games. Gray indicates fewer than 10 games.
-    </p>
     <p class="mt-4 text-sm text-gray-500 dark:text-gray-400 text-center">
         <strong>Note:</strong> These ratings are specific to this leaderboard and are not comparable to FIDE, Lichess, or Chess.com ratings. They only indicate relative performance between models here.
     </p>

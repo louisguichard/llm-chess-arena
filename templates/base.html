@@ -84,7 +84,7 @@
     <header class="sticky top-0 z-40 w-full backdrop-blur-sm bg-white/95 dark:bg-zinc-900/95 border-b border-gray-200/70 dark:border-zinc-800/70">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center h-16">
-            <div class="flex items-center gap-3 justify-self-start">
+            <div class="flex items-center gap-3 justify-self-start max-[375px]:[&>svg]:hidden">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
                 <line x1="13" x2="19" y1="19" y2="13"/>
@@ -99,25 +99,25 @@
             </div>
 
             <nav class="hidden md:flex items-center gap-1 justify-self-center rounded-full bg-white/80 dark:bg-zinc-800/80 border border-gray-200/70 dark:border-zinc-700/60 px-1.5 py-1 shadow-sm">
-              <button data-page="battle" class="nav-link px-4 py-2 rounded-full text-sm font-medium transition-colors text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-700 dark:hover:text-green-300">Battle</button>
-              <button data-page="leaderboard" class="nav-link px-4 py-2 rounded-full text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-700 dark:hover:text-green-300">Leaderboard</button>
-              <button data-page="about" class="nav-link px-4 py-2 rounded-full text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-700 dark:hover:text-green-300">About</button>
+              {% for page in ['battle', 'leaderboard', 'games', 'about'] %}
+              <a href="/{{ page }}" data-page="{{ page }}" class="nav-link px-3 lg:px-4 py-2 rounded-full text-sm font-medium transition-colors {{ 'text-green-600 dark:text-green-400' if request.path == '/' + page else 'text-gray-600 dark:text-gray-300' }} hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-700 dark:hover:text-green-300">{{ page|capitalize }}</a>
+              {% endfor %}
             </nav>
 
             <div class="flex items-center gap-2 justify-self-end">
               <button id="theme-toggle" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border border-gray-200/70 dark:border-zinc-700/60 bg-white/60 dark:bg-zinc-800/60 text-gray-600 dark:text-gray-300 hover:bg-green-50/80 dark:hover:bg-zinc-700/60 shadow-sm">
                 <i id="icon-light" data-lucide="sun" class="w-4 h-4 hidden"></i>
                 <i id="icon-dark" data-lucide="moon" class="w-4 h-4"></i>
-                <span class="hidden sm:inline" id="theme-label">Dark</span>
+                <span class="hidden sm:inline md:hidden lg:inline" id="theme-label">Dark</span>
               </button>
               <a href="https://github.com/louisguichard/llm-chess-arena" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border border-gray-200/70 dark:border-zinc-700/60 bg-white/60 dark:bg-zinc-800/60 text-gray-600 dark:text-gray-300 hover:bg-green-50/80 dark:hover:bg-zinc-700/60 shadow-sm">
                 <!-- GitHub mark · primer/octicons (MIT) -->
                 <svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
-                <span class="sr-only sm:not-sr-only">Source</span>
+                <span class="sr-only sm:not-sr-only md:sr-only lg:not-sr-only">Source</span>
               </a>
               <button id="api-keys-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border border-gray-200/70 dark:border-zinc-700/60 bg-white/60 dark:bg-zinc-800/60 text-gray-600 dark:text-gray-300 hover:bg-green-50/80 dark:hover:bg-zinc-700/60 shadow-sm" title="Set your API keys to unlock expensive models">
                 <i data-lucide="key" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">API keys</span>
+                <span class="hidden sm:inline md:hidden lg:inline">API keys</span>
               </button>
             </div>
           </div>
@@ -131,9 +131,13 @@
 
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border-t border-gray-200 dark:border-zinc-800 p-2">
       <div class="flex justify-around">
-         <button data-page="battle" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-indigo-500"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> <span class="text-xs font-medium">Battle</span> </button>
-         <button data-page="leaderboard" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-gray-500 dark:text-gray-400"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg> <span class="text-xs font-medium">Leaderboard</span> </button>
-         <button data-page="about" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-gray-500 dark:text-gray-400"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 2-3 4"></path><line x1="12" y1="17" x2="12" y2="17"></line></svg> <span class="text-xs font-medium">About</span> </button>
+         <a href="/battle" data-page="battle" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-gray-500 dark:text-gray-400"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> <span class="text-xs font-medium">Battle</span> </a>
+         <a href="/leaderboard" data-page="leaderboard" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-gray-500 dark:text-gray-400"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg> <span class="text-xs font-medium">Leaderboard</span> </a>
+         <a href="/games" data-page="games" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full {{ 'text-indigo-500' if request.path == '/games' else 'text-gray-500 dark:text-gray-400' }}">
+             <i data-lucide="tv" class="w-5 h-5" aria-hidden="true"></i>
+             <span class="text-xs font-medium">Games</span>
+         </a>
+         <a href="/about" data-page="about" class="mobile-nav-link flex flex-col items-center gap-1 p-2 rounded-lg w-full text-gray-500 dark:text-gray-400"> <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 2-3 4"></path><line x1="12" y1="17" x2="12" y2="17"></line></svg> <span class="text-xs font-medium">About</span> </a>
       </div>
     </nav>
     {% block scripts %}
